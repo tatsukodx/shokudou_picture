@@ -325,6 +325,7 @@ const byDate = d => entries.filter(e => e.date === d).sort((a,b) => a.createdAt 
 
 function renderToday(){
   const t = todayStr(), list = byDate(t);
+  $('#bentoBtn').textContent = list.some(e => e.type === 'bento') ? '↩️ お弁当を取り消す' : '🍱 今日はお弁当';
   $('#todayDate').textContent = `今日 ${jpDate(t)}`;
   const thumbs = $('#todayThumbs'); thumbs.innerHTML = '';
   if (!list.length){
@@ -499,7 +500,12 @@ $('#deleteBtn').onclick = async () => {
 /* ---------- 今日のボタン ---------- */
 $('#bentoBtn').onclick = async () => {
   const t = todayStr();
-  if (byDate(t).some(e => e.type === 'bento')){ toast('今日はもうお弁当で記録済み'); return; }
+  const bentos = byDate(t).filter(e => e.type === 'bento');
+  if (bentos.length){   // すでにお弁当なら解除
+    if (!confirm('今日の「お弁当」を取り消しますか？')) return;
+    for (const e of bentos) await delEntry(e.id);
+    await refresh(); toast('お弁当を取り消しました'); return;
+  }
   const now = Date.now();
   await putEntry({id:uid(), type:'bento', date:t, price:null, photo:null, thumb:null, photoAt:null, memo:'', createdAt:now, updatedAt:now});
   await refresh(); toast('🍱 お弁当の日として記録しました');
