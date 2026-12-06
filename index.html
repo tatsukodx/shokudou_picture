@@ -4,115 +4,204 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>食堂きろく</title>
-<meta name="theme-color" content="#f4efe6">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="apple-mobile-web-app-title" content="食堂きろく">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Comic+Neue:wght@400;700&family=DotGothic16&family=Mochiy+Pop+One&display=swap" rel="stylesheet">
 <style>
+  /* 黒背景・白枠・ドット文字の、RPG の戦闘画面のような見た目 */
   :root{
-    --bg:#f4efe6; --card:#fffdf8; --ink:#2b2622; --sub:#7a7066; --line:#e4dccd;
-    --accent:#d9622b; --accent-soft:#fbe3d6; --bento:#3f8a5a; --bento-soft:#dcefe2;
-    --maybe:#8a6bbf; --maybe-soft:#ece5f7; --sun:#c94a4a; --sat:#3a6fb5;
-    --r:14px;
+    --bg:#000; --ink:#fff; --sub:#9ca3af; --line:#374151;
+    --orange:#ff9b26; --yellow:#ffff00; --red:#ff0000; --green:#00ff00; --blue:#38bdf8; --purple:#c084fc;
+    --pixel:"DotGothic16",sans-serif;
+    --sans-voice:"Comic Neue","HGS創英角ﾎﾟｯﾌﾟ体","HGP創英角ﾎﾟｯﾌﾟ体","Mochiy Pop One","Comic Sans MS",cursive;
+    --wingdings:"Segoe UI Symbol","Noto Sans Symbols 2","Noto Sans Symbols","Apple Symbols",sans-serif;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;background:var(--bg);color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
-    font-size:16px;line-height:1.5}
+  html{color-scheme:dark}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--pixel);font-size:16px;line-height:1.5}
   body{padding:calc(env(safe-area-inset-top) + 12px) 14px calc(env(safe-area-inset-bottom) + 24px)}
   main{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
-  h1{font-size:20px;margin:0;letter-spacing:.02em}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
-  button,.btn{font:inherit;border:none;border-radius:12px;padding:12px 14px;cursor:pointer;
-    background:#efe8dc;color:var(--ink);font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-  button:active,.btn:active{transform:scale(.98)}
-  .primary{background:var(--accent);color:#fff}
-  .ghost{background:transparent;border:1px solid var(--line)}
-  .danger{background:#f6dcdc;color:#a33}
+  h1{font-size:22px;margin:0;letter-spacing:.1em;display:flex;align-items:center;gap:10px;font-weight:400}
+  .card,.ut-box{background:#000;border:4px solid #fff}
+  .card{padding:14px}
   .row{display:flex;gap:8px;flex-wrap:wrap}
   .grow{flex:1}
   .muted{color:var(--sub);font-size:13px}
-
-  /* today */
-  #today .date{font-size:15px;color:var(--sub)}
-  #today .status{font-size:18px;font-weight:700;margin:2px 0 12px}
-  #today.need{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
-  #shootBtn{width:100%;font-size:19px;padding:18px}
-  #today .row button{flex:1}
-  .today-thumb{display:flex;gap:8px;margin-bottom:10px}
-  .today-thumb img{width:64px;height:64px;object-fit:cover;border-radius:10px}
-
-  /* calendar */
-  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-  .cal-head button{padding:8px 14px}
-  .cal-head .title{font-weight:700;font-size:17px}
-  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
-  .wd{text-align:center;font-size:12px;color:var(--sub);padding-bottom:2px}
-  .wd.sun{color:var(--sun)} .wd.sat{color:var(--sat)}
-  .cell{aspect-ratio:1/1.15;border-radius:9px;background:#f8f4ec;position:relative;overflow:hidden;
-    padding:3px 4px;font-size:12px;display:flex;flex-direction:column;justify-content:space-between;
-    border:1px solid transparent;background-size:cover;background-position:center;cursor:pointer}
-  .cell.empty{background:transparent;cursor:default}
-  .cell .d{font-weight:700;font-size:12px}
-  .cell.sun .d{color:var(--sun)} .cell.sat .d{color:var(--sat)}
-  .cell.today{border-color:var(--accent)}
-  .cell.photo .d,.cell.photo .tag{background:rgba(255,255,255,.88);border-radius:6px;padding:0 4px;align-self:flex-start}
-  .cell .tag{font-size:11px;font-weight:700;line-height:1.3;white-space:nowrap}
-  .cell.buy{background-color:var(--accent-soft)}
-  .cell.bento{background-color:var(--bento-soft)}
-  .tag.p{color:var(--accent)} .tag.b{color:var(--bento)}
-  .summary{margin-top:10px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
-  .summary b{font-size:16px}
-
-  /* maybe box */
-  #maybe h2,.sec h2{font-size:16px;margin:0 0 4px}
-  #maybe{border-color:#d9cdef;background:#faf7fe}
-  .mlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-  .mitem{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;cursor:pointer}
-  .mitem img,.mitem .noimg{width:52px;height:52px;border-radius:8px;object-fit:cover;flex:none}
-  .noimg{background:#efe8dc;display:flex;align-items:center;justify-content:center;font-size:22px}
-
-  /* modal */
-  .modal{position:fixed;inset:0;background:rgba(30,25,20,.45);display:none;align-items:flex-end;justify-content:center;z-index:10}
-  .modal.open{display:flex}
-  .sheet{background:var(--card);width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;
-    padding:16px 16px calc(env(safe-area-inset-bottom) + 18px)}
-  .sheet h3{margin:0 0 12px;font-size:18px;display:flex;justify-content:space-between;align-items:center}
-  .x{background:transparent;padding:4px 10px;font-size:20px}
-  .field{margin-bottom:14px}
-  .field>label.lbl{display:block;font-size:13px;color:var(--sub);margin-bottom:6px;font-weight:600}
-  .chips{display:flex;flex-wrap:wrap;gap:8px}
-  .chip{padding:10px 14px;border-radius:999px;background:#efe8dc;font-weight:700}
-  .chip.on{background:var(--accent);color:#fff}
-  .chip.on.bento{background:var(--bento)}
-  input[type=date],input[type=number],textarea{font:inherit;font-size:16px;padding:10px;border:1px solid var(--line);border-radius:10px;background:#fff;width:100%}
-  .check{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px}
-  .check input{width:20px;height:20px}
-  .preview{width:100%;max-height:300px;object-fit:contain;border-radius:12px;background:#eee;display:block;margin-bottom:8px}
-  .hint{font-size:12px;color:var(--sub);margin-top:4px}
-  .entry{border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px;background:#fff}
-  .entry img{width:100%;border-radius:10px;display:block;margin-bottom:8px}
-  .entry .t{font-weight:700;font-size:17px}
-  .badge{display:inline-block;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;margin-right:4px}
-  .badge.buy{background:var(--accent-soft);color:var(--accent)}
-  .badge.bento{background:var(--bento-soft);color:var(--bento)}
-  .badge.maybe{background:var(--maybe-soft);color:var(--maybe)}
-  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);
-    background:#2b2622;color:#fff;padding:10px 16px;border-radius:999px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
-  .toast.show{opacity:1}
   .hidden{display:none!important}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
   input[type=file]{display:none}
+
+  /* ドット絵アイコン (JS で SVG を入れる) */
+  .ico{display:inline-flex;width:1em;height:1em;flex:none}
+  .ico svg{width:100%;height:100%;display:block}
+  .heart{color:var(--red)}
+
+  /* 戦闘画面のコマンドのようなボタン。選ぶ (触る・マウスを乗せる) と黄色になり、アイコンが赤いハートになる */
+  button,.btn{font:inherit;font-weight:700;letter-spacing:.05em;cursor:pointer;background:#000;color:var(--orange);
+    border:3px solid var(--orange);border-radius:0;padding:10px 12px;display:inline-flex;align-items:center;justify-content:center;gap:8px;user-select:none}
+  .btn .ico-heart{display:none}
+  .btn:focus-visible,.btn:active{border-color:var(--yellow);color:var(--yellow);outline:none}
+  .btn:focus-visible .ico-main,.btn:active .ico-main{display:none}
+  .btn:focus-visible .ico-heart,.btn:active .ico-heart{display:inline-flex;color:var(--red)}
+  @media (hover:hover){
+    .btn:hover{border-color:var(--yellow);color:var(--yellow)}
+    .btn:hover .ico-main{display:none}
+    .btn:hover .ico-heart{display:inline-flex;color:var(--red)}
+  }
+  .btn.small{padding:5px 9px;font-size:14px;border-width:3px}
+  .btn.danger{border-color:var(--red);color:var(--red)}
+  .btn.big{width:100%;font-size:20px;padding:16px}
+
+  /* ヘッダー */
+  .head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .head .tools{display:flex;gap:6px}
+  .title-text{display:flex}
+  .title-text span{display:inline-block}
+
+  /* 今日 */
+  #today .date{font-size:15px;color:var(--sub)}
+  #today .status{font-size:18px;margin:2px 0 12px}
+  #today.need{border-color:var(--yellow)}
+  #today .row .btn{flex:1;padding:10px 6px;gap:6px;white-space:nowrap}
+  .today-thumb{display:flex;gap:8px;margin-bottom:10px}
+  .today-thumb img{width:64px;height:64px;object-fit:cover;border:2px solid #fff;cursor:pointer}
+
+  /* カレンダー */
+  .cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .cal-head .title{color:var(--yellow);font-size:18px}
+  .grid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+  .wd{text-align:center;font-size:12px;color:var(--sub);padding-bottom:2px}
+  .wd.sun{color:var(--red)} .wd.sat{color:var(--blue)}
+  .cell{aspect-ratio:1/1.15;background:#000;position:relative;overflow:hidden;padding:2px 3px;font-size:12px;
+    display:flex;flex-direction:column;justify-content:space-between;border:2px solid var(--line);
+    background-size:cover;background-position:center;cursor:pointer}
+  .cell.empty{border-color:transparent;cursor:default}
+  .cell .d{font-size:12px;color:var(--sub);align-self:flex-start;display:inline-block}
+  .cell.sun .d{color:var(--red)} .cell.sat .d{color:var(--blue)}
+  .cell.buy{border-color:var(--orange)}
+  .cell.bento{border-color:var(--green)}
+  .cell.today{border-color:var(--yellow)}
+  .cell.today .d{color:var(--yellow)}
+  .cell.photo .d,.cell.photo .tag{background:rgba(0,0,0,.75);padding:0 3px}
+  .cell .tag{font-size:11px;line-height:1.3;white-space:nowrap;align-self:flex-start}
+  .tag.p{color:var(--orange)} .tag.b{color:var(--green)}
+  @media (hover:hover){ .cell:not(.empty):hover{border-color:var(--yellow)} }
+  .summary{margin-top:10px;font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px}
+  .summary b{font-size:16px;color:var(--yellow);font-weight:400}
+
+  /* 多分食べたボックス */
+  .sec h2,#maybe h2{font-size:17px;margin:0 0 4px;font-weight:400}
+  #maybe{border-color:var(--purple)}
+  .mlist{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+  .mitem{display:flex;gap:10px;align-items:center;border:2px solid #fff;padding:8px;cursor:pointer}
+  @media (hover:hover){ .mitem:hover{border-color:var(--yellow)} }
+  .mitem img,.mitem .noimg{width:52px;height:52px;object-fit:cover;flex:none}
+  .noimg{border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:22px;color:var(--orange)}
+
+  /* 下から出てくるシート */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .modal.open{display:flex}
+  .sheet{background:#000;border:4px solid #fff;border-bottom:none;width:100%;max-width:560px;max-height:92vh;overflow:auto;
+    padding:16px 16px calc(env(safe-area-inset-bottom) + 18px)}
+  .sheet h3{margin:0 0 12px;font-size:18px;font-weight:400;display:flex;justify-content:space-between;align-items:center}
+  .x{border:none;color:var(--sub);padding:4px 10px;font-size:22px}
+  .field{margin-bottom:14px}
+  .field>label.lbl{display:block;font-size:14px;color:var(--yellow);margin-bottom:6px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{padding:8px 12px;font-size:15px}
+  .chip.on{border-color:var(--yellow);color:var(--yellow)}
+  .chip.on.bento{border-color:var(--green);color:var(--green)}
+  input[type=date],input[type=number],textarea{font:inherit;font-size:16px;padding:9px;border:2px solid #fff;border-radius:0;background:#000;color:#fff;width:100%}
+  input:focus,textarea:focus{outline:2px solid var(--yellow);outline-offset:0}
+  input:disabled{opacity:.4}
+  .check{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:15px}
+  .check input{width:20px;height:20px;accent-color:var(--yellow)}
+  .preview{width:100%;max-height:300px;object-fit:contain;border:2px solid #fff;display:block;margin-bottom:8px}
+  .hint{font-size:12px;color:var(--sub);margin-top:4px}
+  .entry{border:2px solid #fff;padding:10px;margin-bottom:10px}
+  .entry img{width:100%;display:block;margin-bottom:8px}
+  .entry .t{font-size:18px}
+  .badge{display:inline-block;font-size:12px;padding:0 6px;margin-right:4px;border:2px solid}
+  .badge.buy{color:var(--orange)} .badge.bento{color:var(--green)} .badge.maybe{color:var(--purple)}
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 24px);transform:translateX(-50%);
+    background:#000;border:3px solid #fff;color:#fff;padding:8px 14px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none;white-space:nowrap}
+  .toast.show{opacity:1}
+  .sound-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .bgm-name{color:var(--yellow);word-break:break-all}
+
+  /* 会話ウィンドウ (画面の上から出てくる) */
+  .talk{position:fixed;left:0;right:0;top:0;z-index:30;max-width:560px;margin:0 auto;
+    padding:calc(env(safe-area-inset-top) + 10px) 10px 0;transform:translateY(-130%);pointer-events:none;
+    transition:transform .5s cubic-bezier(.34,1.56,.64,1)}
+  .talk.open{transform:translateY(0)}
+  .talk.open .talk-box{pointer-events:auto}
+  .talk-box{width:100%;display:flex;align-items:flex-start;gap:8px;padding:8px;background:rgba(0,0,0,.85);
+    border:4px solid #fff;color:#fff;text-align:left;font-weight:400;letter-spacing:0}
+  .talk-face{width:64px;height:64px;flex:none;object-fit:contain;image-rendering:pixelated;transition:opacity .2s}
+  .talk-face.quiet{opacity:.4}
+  .talk-face.missing{border:2px dashed var(--sub)}
+  .talk-body{flex:1;min-width:0}
+  .talk-name{color:var(--yellow);margin-bottom:2px}
+  .talk-name.right{text-align:right}
+  .talk-text{min-height:3.2em;font-size:17px;word-break:break-all}
+  .talk-text.sans-voice{font-family:var(--sans-voice)}
+  .talk-text .star{display:inline-block;font-family:var(--pixel)}
+  .wingdings{font-family:var(--wingdings)}
+  .talk-foot{text-align:right;font-size:13px;color:var(--sub)}
+  .nudge-down{display:inline-block}
+
+  /* ---------- 動き (「動きを減らす」設定の人には動かさない) ---------- */
+  @keyframes wave{0%,30%,100%{translate:0 0}15%{translate:0 -4px}}
+  @keyframes heartbeat{0%,30%,60%,100%{scale:1}15%{scale:1.25}45%{scale:1.12}}
+  @keyframes twinkle{0%,70%,100%{scale:1;opacity:1}80%{scale:1.4;opacity:.6}90%{scale:.9;opacity:1}}
+  @keyframes pop{0%{scale:.3}60%{scale:1.4}100%{scale:1}}
+  @keyframes enter{from{translate:-16px 0;opacity:0}}
+  @keyframes fade-in{from{opacity:0}}
+  @keyframes sheet-up{from{translate:0 100%}}
+  @keyframes talk{0%{translate:0 0}50%{translate:0 -2px}}
+  @keyframes nudge-down{0%,100%{translate:0 0}50%{translate:0 3px}}
+  @keyframes flicker{0%{opacity:1}40%{opacity:.55}60%{opacity:1}85%{opacity:.8}}
+  @keyframes need-blink{0%,100%{border-color:var(--yellow)}50%{border-color:#fff}}
+  @keyframes shake{0%{translate:0 0}25%{translate:1px 0}50%{translate:0 1px}75%{translate:-1px 0}}
+  @keyframes wobble{0%,100%{rotate:-6deg;scale:1}50%{rotate:6deg;scale:1.1}}
+  @media (prefers-reduced-motion:no-preference){
+    .title-text span{animation:wave 2.8s ease-in-out infinite}
+    h1 .heart{animation:heartbeat 1.4s ease-in-out infinite}
+    .star{display:inline-block;animation:twinkle 2s ease-in-out infinite}
+    .btn .ico-heart svg{animation:pop .35s ease-out}
+    .cell.today .d{animation:wobble 2.4s ease-in-out infinite}
+    .grid.changed .cell:not(.empty){animation:fade-in .3s ease-out both}
+    .mitem,.entry,.today-thumb img{animation:enter .3s ease-out both}
+    .modal.open{animation:fade-in .25s ease-out}
+    .modal.open .sheet{animation:sheet-up .3s cubic-bezier(.2,.9,.3,1.1)}
+    .chip.on{animation:pop .3s ease-out}
+    #today.need{animation:need-blink 1.2s steps(1,end) infinite}
+    #today.need .status{display:inline-block;animation:shake .32s steps(1,end) infinite}
+    .toast.show{animation:pop .3s ease-out}
+    .talk-face.talking{animation:talk .24s steps(1,end) infinite}
+    .nudge-down{animation:nudge-down 1s ease-in-out infinite}
+    .wingdings{animation:flicker .6s steps(1,end) infinite}
+    .w-ja.fade-in{animation:fade-in .3s ease-out}
+  }
 </style>
 </head>
 <body>
 <main>
-  <div class="row" style="align-items:center;justify-content:space-between">
-    <h1>🍽️ 食堂きろく</h1>
-    <button class="ghost" id="menuBtn" style="padding:8px 12px">⚙️</button>
+  <div class="head">
+    <h1 aria-label="食堂きろく"><span class="ico heart" data-icon="heart"></span><span class="title-text" aria-hidden="true"></span></h1>
+    <div class="tools">
+      <button class="btn small" id="talkBtn"><span class="ico ico-main" data-icon="talk"></span><span class="ico ico-heart" data-icon="heart"></span>会話</button>
+      <button class="btn small" id="soundBtn" aria-label="音のオンオフ"><span class="ico ico-main" data-icon="note"></span><span class="ico ico-heart" data-icon="heart"></span><span data-sound-state>ON</span></button>
+      <button class="btn small" id="menuBtn" aria-label="メニュー"><span class="ico ico-main" data-icon="gear"></span><span class="ico ico-heart" data-icon="heart"></span></button>
+    </div>
   </div>
 
   <!-- 今日 -->
@@ -120,19 +209,19 @@
     <div class="date" id="todayDate"></div>
     <div class="status" id="todayStatus"></div>
     <div class="today-thumb" id="todayThumbs"></div>
-    <label class="btn primary" id="shootBtn" for="camInput">📸 撮影して記録</label>
+    <label class="btn big" id="shootBtn" for="camInput"><span class="ico ico-main" data-icon="camera"></span><span class="ico ico-heart" data-icon="heart"></span>撮影して記録</label>
     <div class="row" style="margin-top:8px">
-      <button id="bentoBtn">🍱 今日はお弁当</button>
-      <button id="laterBtn">✏️ 後から記録</button>
+      <button class="btn" id="bentoBtn"></button>
+      <button class="btn" id="laterBtn"><span class="ico ico-main" data-icon="pencil"></span><span class="ico ico-heart" data-icon="heart"></span>後から記録</button>
     </div>
   </section>
 
   <!-- カレンダー -->
   <section class="card">
     <div class="cal-head">
-      <button class="ghost" id="prevM">‹</button>
+      <button class="btn small" id="prevM" aria-label="前の月">◀</button>
       <div class="title" id="monthTitle"></div>
-      <button class="ghost" id="nextM">›</button>
+      <button class="btn small" id="nextM" aria-label="次の月">▶</button>
     </div>
     <div class="grid" id="grid"></div>
     <div class="summary" id="summary"></div>
@@ -140,7 +229,7 @@
 
   <!-- 多分食べた -->
   <section class="card" id="maybe">
-    <h2>🤔 「多分食べた」ボックス</h2>
+    <h2><span class="star">＊</span> 「多分食べた」ボックス</h2>
     <div class="muted">日付が分からない記録はここに入ります。タップして日付を決めるとカレンダーに移ります。</div>
     <div class="mlist" id="maybeList"></div>
   </section>
@@ -149,28 +238,29 @@
 <input type="file" id="camInput" accept="image/*" capture="environment">
 <input type="file" id="libInput" accept="image/*">
 <input type="file" id="importInput" accept="application/json,.json">
+<input type="file" id="bgmInput" accept="audio/*,.mp3,.m4a,.wav,.ogg">
 
 <!-- 入力フォーム -->
 <div class="modal" id="formModal">
   <div class="sheet">
-    <h3><span id="formTitle">記録</span><button class="x" data-close>✕</button></h3>
+    <h3><span><span class="star">＊</span> <span id="formTitle">記録</span></span><button class="x" data-close aria-label="閉じる">×</button></h3>
 
     <div class="field">
       <label class="lbl">種類</label>
       <div class="chips" id="typeChips">
-        <button class="chip" data-type="buy">🍛 食堂で買った</button>
-        <button class="chip" data-type="bento">🍱 お弁当（買わない）</button>
+        <button class="btn chip" data-type="buy">食堂で買った</button>
+        <button class="btn chip" data-type="bento">お弁当（買わない）</button>
       </div>
     </div>
 
     <div class="field" id="priceField">
       <label class="lbl">値段（選ばなければ「値段不詳」）</label>
       <div class="chips" id="priceChips">
-        <button class="chip" data-price="380">¥380</button>
-        <button class="chip" data-price="450">¥450</button>
-        <button class="chip" data-price="480">¥480</button>
-        <button class="chip" data-price="500">¥500</button>
-        <button class="chip" data-price="custom">カスタム</button>
+        <button class="btn chip" data-price="380">¥380</button>
+        <button class="btn chip" data-price="450">¥450</button>
+        <button class="btn chip" data-price="480">¥480</button>
+        <button class="btn chip" data-price="500">¥500</button>
+        <button class="btn chip" data-price="custom">カスタム</button>
       </div>
       <input type="number" inputmode="numeric" id="customPrice" class="hidden" placeholder="金額（円）" style="margin-top:8px">
     </div>
@@ -185,9 +275,9 @@
       <label class="lbl">写真</label>
       <img id="photoPreview" class="preview hidden" alt="">
       <div class="row">
-        <label class="btn grow" for="camInput">📸 撮影</label>
-        <label class="btn grow" for="libInput">🖼️ 写真を選ぶ</label>
-        <button class="danger hidden" id="photoRemove">削除</button>
+        <label class="btn grow" for="camInput"><span class="ico ico-main" data-icon="camera"></span><span class="ico ico-heart" data-icon="heart"></span>撮影</label>
+        <label class="btn grow" for="libInput"><span class="ico ico-main" data-icon="folder"></span><span class="ico ico-heart" data-icon="heart"></span>写真を選ぶ</label>
+        <button class="btn danger hidden" id="photoRemove">削除</button>
       </div>
       <div class="hint">写真がなくても保存できます。</div>
     </div>
@@ -198,8 +288,8 @@
     </div>
 
     <div class="row">
-      <button class="danger hidden" id="deleteBtn">削除</button>
-      <button class="primary grow" id="saveBtn">保存する</button>
+      <button class="btn danger hidden" id="deleteBtn"><span class="ico ico-main" data-icon="trash"></span><span class="ico ico-heart" data-icon="heart"></span>削除</button>
+      <button class="btn grow" id="saveBtn"><span class="ico ico-main" data-icon="check"></span><span class="ico ico-heart" data-icon="heart"></span>保存する</button>
     </div>
   </div>
 </div>
@@ -207,27 +297,40 @@
 <!-- 日付詳細 -->
 <div class="modal" id="dayModal">
   <div class="sheet">
-    <h3><span id="dayTitle"></span><button class="x" data-close>✕</button></h3>
+    <h3><span><span class="star">＊</span> <span id="dayTitle"></span></span><button class="x" data-close aria-label="閉じる">×</button></h3>
     <div id="dayBody"></div>
-    <button class="primary" style="width:100%" id="dayAddBtn">＋ この日に記録を追加</button>
+    <button class="btn" style="width:100%" id="dayAddBtn"><span class="ico ico-main" data-icon="plus"></span><span class="ico ico-heart" data-icon="heart"></span>この日に記録を追加</button>
   </div>
 </div>
 
 <!-- メニュー -->
 <div class="modal" id="menuModal">
   <div class="sheet">
-    <h3>⚙️ メニュー<button class="x" data-close>✕</button></h3>
+    <h3><span><span class="star">＊</span> メニュー</span><button class="x" data-close aria-label="閉じる">×</button></h3>
     <div class="sec" style="margin-bottom:16px">
       <h2>精算</h2>
       <div class="muted" style="margin-bottom:8px">表示中の月の一覧をテキストでコピーします（親に送る用）。</div>
-      <button style="width:100%" id="copyReport">📋 今月の精算テキストをコピー</button>
+      <button class="btn" style="width:100%" id="copyReport"><span class="ico ico-main" data-icon="clipboard"></span><span class="ico ico-heart" data-icon="heart"></span>今月の精算テキストをコピー</button>
+    </div>
+    <div class="sec" style="margin-bottom:16px">
+      <h2>音・BGM</h2>
+      <div class="sound-row">
+        <span>声・効果音・BGM</span>
+        <button class="btn small" id="soundBtn2"><span class="ico ico-main" data-icon="note"></span><span class="ico ico-heart" data-icon="heart"></span><span data-sound-state>ON</span></button>
+      </div>
+      <div class="muted" style="margin-bottom:8px">BGM の曲ファイルはアプリに入っていません。このスマホに保存してある曲を選ぶと、このスマホの中にだけ保存されて流れます。</div>
+      <div style="margin-bottom:8px">BGM：<span class="bgm-name" data-bgm-name></span></div>
+      <div class="row">
+        <label class="btn grow" for="bgmInput"><span class="ico ico-main" data-icon="note"></span><span class="ico ico-heart" data-icon="heart"></span>曲を選ぶ</label>
+        <button class="btn danger" id="bgmClear" data-bgm-clear>曲を外す</button>
+      </div>
     </div>
     <div class="sec" style="margin-bottom:16px">
       <h2>バックアップ</h2>
       <div class="muted" style="margin-bottom:8px">データはこのスマホの中だけに保存されます。機種変更やデータ消失に備えて、月に1回くらい保存しておくと安心です。</div>
       <div class="row">
-        <button class="grow" id="exportBtn">💾 書き出す</button>
-        <label class="btn grow" for="importInput">📂 読み込む</label>
+        <button class="btn grow" id="exportBtn"><span class="ico ico-main" data-icon="save"></span><span class="ico ico-heart" data-icon="heart"></span>書き出す</button>
+        <label class="btn grow" for="importInput"><span class="ico ico-main" data-icon="folder"></span><span class="ico ico-heart" data-icon="heart"></span>読み込む</label>
       </div>
     </div>
     <div class="muted" id="storageInfo"></div>
@@ -236,12 +339,46 @@
 
 <div class="toast" id="toast"></div>
 
+<script src="dialogues.js"></script>
+<script src="gaster-romaji.js"></script>
+<script src="talk.js"></script>
 <script>
 (() => {
 'use strict';
 const $ = s => document.querySelector(s);
 const WD = ['日','月','火','水','木','金','土'];
 const PRESETS = [380,450,480,500];
+const TITLE = '食堂きろく';
+
+/* ---------- ドット絵アイコン ("#" が塗るマス) ---------- */
+const ICONS = {
+  heart:['.###...###.','#####.#####','###########','###########','.#########.','..#######..','...#####...','....###....','.....#.....'],
+  camera:['..###....','#########','###...###','##.....##','###...###','#########'],
+  bento:['#########','#...#...#','#.#.#...#','#...#.#.#','#########'],
+  pencil:['.....##','....###','...###.','..###..','.###...','##.....','#......'],
+  gear:['..#.#..','.#####.','###.###','##...##','###.###','.#####.','..#.#..'],
+  plus:['..###..','..###..','#######','#######','#######','..###..','..###..'],
+  save:['#######','#.###.#','#.....#','#######','#.....#','#.....#','#######'],
+  folder:['###....','#######','#.....#','#.....#','#.....#','#######'],
+  clipboard:['..###..','##...##','#.###.#','#.....#','#.###.#','#.....#','#######'],
+  trash:['..###..','#######','.......','.#####.','.#.#.#.','.#.#.#.','.#####.'],
+  check:['......#','.....##','#...##.','##.##..','.###...','..#....'],
+  talk:['#######','#.....#','#.#.#.#','#.....#','#######','.##....','.#.....'],
+  note:['..#####','..#...#','..#...#','###.###','###.###'],
+  undo:['..#....','.##....','#######','.##...#','..#...#','......#','..#####'],
+};
+const iconSvg = name => {
+  const g = ICONS[name];
+  let rects = '';
+  g.forEach((row, y) => [...row].forEach((c, x) => { if (c === '#') rects += `<rect x="${x}" y="${y}" width="1" height="1"/>`; }));
+  return `<svg viewBox="0 0 ${g[0].length} ${g.length}" shape-rendering="crispEdges" fill="currentColor" aria-hidden="true">${rects}</svg>`;
+};
+const fillIcons = (root = document) => root.querySelectorAll('[data-icon]').forEach(el => { if (!el.firstChild) el.innerHTML = iconSvg(el.dataset.icon); });
+const btnInner = (icon, label) => `<span class="ico ico-main" data-icon="${icon}">${iconSvg(icon)}</span><span class="ico ico-heart" data-icon="heart">${iconSvg('heart')}</span>${label}`;
+
+// タイトルを 1 文字ずつ少しずつ遅らせて跳ねさせ、波のように見せる
+$('.title-text').innerHTML = [...TITLE].map((c, i) => `<span style="animation-delay:${i * 0.12}s">${c}</span>`).join('');
+fillIcons();
 
 /* ---------- 日付ユーティリティ ---------- */
 const pad = n => String(n).padStart(2,'0');
@@ -303,9 +440,10 @@ let urls = [];              // 作ったobjectURL（再描画時に解放）
 const objUrl = b => { const u = URL.createObjectURL(b); urls.push(u); return u; };
 let form = null;            // 編集中のデータ
 let openDay = null;         // 詳細を開いている日付
+let shownMonth = '';        // 前回描いた月 (月が変わったときだけマスをふわっと出す)
 
 function toast(msg){
-  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  const t = $('#toast'); t.textContent = '＊ ' + msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
   clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2000);
 }
 function openModal(id){ $(id).classList.add('open'); }
@@ -313,6 +451,37 @@ function closeModal(id){ $(id).classList.remove('open'); }
 document.querySelectorAll('.modal').forEach(m => {
   m.addEventListener('click', e => { if (e.target === m || e.target.closest('[data-close]')) m.classList.remove('open'); });
 });
+
+/* ---------- 会話 ---------- */
+// ある月の学食の回数と合計 (値段不詳は合計に入れない)
+function monthStats(y, m){
+  const prefix = `${y}-${pad(m+1)}-`;
+  const buys = entries.filter(e => e.type === 'buy' && e.date && e.date.startsWith(prefix));
+  const total = buys.reduce((n, e) => n + (e.price ?? 0), 0);
+  return { count: buys.length, total: `¥${total.toLocaleString()}` };
+}
+const talk = (scene, extra = {}) => Talk.play(scene, { ...monthStats(viewY, viewM), ...extra });
+// 今の状態に合わせた会話 (起動したときと「会話」ボタン)
+function talkStatus(){
+  const list = byDate(todayStr());
+  const n = new Date();
+  const stats = monthStats(n.getFullYear(), n.getMonth());
+  let scene = 'notYet';
+  if (list.some(e => e.type === 'buy')) scene = 'doneBuy';
+  else if (list.some(e => e.type === 'bento')) scene = 'doneBento';
+  else if (n.getHours() >= 11 && n.getHours() < 15) scene = 'lunchTime';
+  Talk.play(scene, stats);
+}
+$('#talkBtn').onclick = talkStatus;
+$('#soundBtn').onclick = () => Talk.toggleSound();
+$('#soundBtn2').onclick = () => Talk.toggleSound();
+$('#bgmInput').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f) return;
+  try{ await Talk.chooseBgm(f); toast('BGM を設定しました'); }
+  catch(err){ console.error(err); toast('曲を保存できませんでした'); }
+};
+$('#bgmClear').onclick = async () => { await Talk.clearBgm(); toast('BGM を外しました'); };
 
 /* ---------- 描画 ---------- */
 async function refresh(){
@@ -325,8 +494,8 @@ const byDate = d => entries.filter(e => e.date === d).sort((a,b) => a.createdAt 
 
 function renderToday(){
   const t = todayStr(), list = byDate(t);
-  $('#bentoBtn').textContent = list.some(e => e.type === 'bento') ? '↩️ お弁当を取り消す' : '🍱 今日はお弁当';
-  $('#todayDate').textContent = `今日 ${jpDate(t)}`;
+  $('#bentoBtn').innerHTML = list.some(e => e.type === 'bento') ? btnInner('undo', 'お弁当を取り消す') : btnInner('bento', '今日はお弁当');
+  $('#todayDate').innerHTML = `<span class="star">＊</span> 今日 ${jpDate(t)}`;
   const thumbs = $('#todayThumbs'); thumbs.innerHTML = '';
   if (!list.length){
     $('#todayStatus').textContent = 'まだ記録してないよ';
@@ -334,14 +503,17 @@ function renderToday(){
     $('#today').classList.toggle('need', h >= 11 && h < 15);
   } else {
     $('#today').classList.remove('need');
-    $('#todayStatus').textContent = '✅ ' + list.map(e => e.type === 'bento' ? 'お弁当' : `学食 ${yen(e.price)}${e.photo ? '' : '（写真なし）'}`).join(' / ');
-    list.forEach(e => { if (e.thumb){ const i = new Image(); i.src = objUrl(e.thumb); i.onclick = () => showDay(t); thumbs.appendChild(i); } });
+    $('#todayStatus').textContent = list.map(e => e.type === 'bento' ? 'お弁当' : `学食 ${yen(e.price)}${e.photo ? '' : '（写真なし）'}`).join(' / ') + ' を記録済み';
+    list.forEach(e => { if (e.thumb){ const i = new Image(); i.src = objUrl(e.thumb); i.alt = ''; i.onclick = () => showDay(t); thumbs.appendChild(i); } });
   }
 }
 
 function renderCal(){
   $('#monthTitle').textContent = `${viewY}年${viewM+1}月`;
   const g = $('#grid'); g.innerHTML = '';
+  const key = `${viewY}-${viewM}`;
+  g.classList.toggle('changed', shownMonth !== '' && shownMonth !== key);
+  shownMonth = key;
   WD.forEach((w,i) => { const d = document.createElement('div'); d.className = 'wd' + (i===0?' sun':i===6?' sat':''); d.textContent = w; g.appendChild(d); });
   const first = new Date(viewY, viewM, 1).getDay();
   const days = new Date(viewY, viewM+1, 0).getDate();
@@ -354,6 +526,7 @@ function renderCal(){
     const list = byDate(ds);
     const c = document.createElement('div');
     c.className = 'cell' + (wd===0?' sun':wd===6?' sat':'') + (ds===t?' today':'');
+    c.style.animationDelay = `${d * 0.012}s`;
     let tags = '';
     const buys = list.filter(e => e.type === 'buy');
     if (buys.length){
@@ -364,7 +537,7 @@ function renderCal(){
     }
     if (list.some(e => e.type === 'bento')){
       if (!buys.length) c.classList.add('bento');
-      tags += `<span class="tag b">🍱</span>`;
+      tags += `<span class="tag b">弁当</span>`;
     }
     buys.forEach(e => { buyN++; if (e.price == null) unknownN++; else total += e.price; });
     bentoN += list.filter(e => e.type === 'bento').length;
@@ -374,19 +547,20 @@ function renderCal(){
   }
   $('#summary').innerHTML =
     `<span>学食 <b>${buyN}</b>回</span><span>合計 <b>¥${total.toLocaleString()}</b></span>` +
-    (unknownN ? `<span style="color:var(--accent)">値段不詳 ${unknownN}件</span>` : '') +
+    (unknownN ? `<span style="color:var(--orange)">値段不詳 ${unknownN}件</span>` : '') +
     `<span>お弁当 ${bentoN}日</span>`;
 }
 
 function renderMaybe(){
   const list = entries.filter(e => !e.date).sort((a,b) => a.createdAt - b.createdAt);
   const box = $('#maybeList'); box.innerHTML = '';
-  if (!list.length){ box.innerHTML = '<div class="muted">今は空っぽ。</div>'; return; }
-  list.forEach(e => {
+  if (!list.length){ box.innerHTML = '<div class="muted"><span class="star">＊</span> 今は空っぽ。</div>'; return; }
+  list.forEach((e, i) => {
     const div = document.createElement('div'); div.className = 'mitem';
-    div.innerHTML = (e.thumb ? `<img src="${objUrl(e.thumb)}" alt="">` : `<div class="noimg">${e.type==='bento'?'🍱':'🍛'}</div>`) +
-      `<div class="grow"><div style="font-weight:700">${e.type==='bento'?'お弁当':yen(e.price)}</div>` +
-      `<div class="muted">登録 ${jpDateTime(e.createdAt)}${e.memo ? '・' + esc(e.memo) : ''}</div></div><span class="muted">›</span>`;
+    div.style.animationDelay = `${i * 0.05}s`;
+    div.innerHTML = (e.thumb ? `<img src="${objUrl(e.thumb)}" alt="">` : `<div class="noimg"><span class="ico">${iconSvg(e.type==='bento'?'bento':'camera')}</span></div>`) +
+      `<div class="grow"><div>${e.type==='bento'?'お弁当':yen(e.price)}</div>` +
+      `<div class="muted">登録 ${jpDateTime(e.createdAt)}${e.memo ? '・' + esc(e.memo) : ''}</div></div><span class="muted">▶</span>`;
     div.onclick = () => openForm(e);
     box.appendChild(div);
   });
@@ -396,17 +570,18 @@ function showDay(ds){ openDay = ds; renderDay(ds); openModal('#dayModal'); }
 function renderDay(ds){
   $('#dayTitle').textContent = jpDate(ds);
   const list = byDate(ds), body = $('#dayBody');
-  if (!list.length){ body.innerHTML = '<p class="muted">この日の記録はありません。</p>'; return; }
+  if (!list.length){ body.innerHTML = '<p class="muted"><span class="star">＊</span> この日の記録はありません。</p>'; return; }
   body.innerHTML = '';
-  list.forEach(e => {
+  list.forEach((e, i) => {
     const div = document.createElement('div'); div.className = 'entry';
+    div.style.animationDelay = `${i * 0.06}s`;
     div.innerHTML =
       (e.photo ? `<img src="${objUrl(e.photo)}" alt="">` : '') +
       `<div><span class="badge ${e.type}">${e.type==='bento'?'お弁当':'学食'}</span>${e.photo ? '' : '<span class="badge maybe">写真なし</span>'}</div>` +
-      `<div class="t">${e.type==='bento' ? '🍱 お弁当の日' : yen(e.price)}</div>` +
+      `<div class="t">${e.type==='bento' ? 'お弁当の日' : yen(e.price)}</div>` +
       (e.memo ? `<div>${esc(e.memo)}</div>` : '') +
       `<div class="muted">${e.photoAt ? '撮影 ' + jpDateTime(e.photoAt) + '・' : ''}登録 ${jpDateTime(e.createdAt)}</div>` +
-      `<button class="ghost" style="margin-top:8px;width:100%">✏️ 編集</button>`;
+      `<button class="btn small" style="margin-top:8px;width:100%">${btnInner('pencil', '編集')}</button>`;
     div.querySelector('button').onclick = () => openForm(e);
     body.appendChild(div);
   });
@@ -416,6 +591,7 @@ function renderDay(ds){
 function openForm(e, preset = {}){
   const base = e ? {...e} : {id:null, type:'buy', date:todayStr(), price:null, photo:null, thumb:null, photoAt:null, memo:'', createdAt:null, ...preset};
   form = base;
+  form.wasDated = e ? !!e.date : true;
   $('#formTitle').textContent = e ? '記録を編集' : '新しい記録';
   $('#deleteBtn').classList.toggle('hidden', !e);
   $('#dateInput').value = base.date || todayStr();
@@ -481,6 +657,7 @@ $('#saveBtn').onclick = async () => {
   const date = noDate ? null : $('#dateInput').value;
   if (!noDate && !date){ toast('日付を選んでね'); return; }
   const now = Date.now();
+  const isEdit = !!form.id;
   const entry = {
     id: form.id || uid(), type: form.type, date, price: form.type === 'bento' ? null : price,
     photo: form.photo || null, thumb: form.thumb || null, photoAt: form.photo ? form.photoAt : null,
@@ -491,10 +668,19 @@ $('#saveBtn').onclick = async () => {
   if (date){ const d = parseYmd(date); viewY = d.getFullYear(); viewM = d.getMonth(); }
   await refresh();
   toast(date ? `${jpDate(date)} に保存しました` : '「多分食べた」に入れました');
+  // 保存した内容に合わせて、サンズとガスターが話す
+  let scene;
+  if (isEdit) scene = !form.wasDated && date ? 'dated' : 'edit';
+  else if (!date) scene = 'saveMaybe';
+  else if (entry.type === 'bento') scene = 'saveBento';
+  else if (entry.price == null) scene = 'saveUnknown';
+  else scene = entry.price >= 500 ? 'saveExpensive' : 'saveBuy';
+  talk(scene, { price: yen(entry.price) });
 };
 $('#deleteBtn').onclick = async () => {
   if (!confirm('この記録を削除しますか？（元に戻せません）')) return;
   await delEntry(form.id); closeModal('#formModal'); await refresh(); toast('削除しました');
+  talk('delete');
 };
 
 /* ---------- 今日のボタン ---------- */
@@ -504,11 +690,14 @@ $('#bentoBtn').onclick = async () => {
   if (bentos.length){   // すでにお弁当なら解除
     if (!confirm('今日の「お弁当」を取り消しますか？')) return;
     for (const e of bentos) await delEntry(e.id);
-    await refresh(); toast('お弁当を取り消しました'); return;
+    await refresh(); toast('お弁当を取り消しました');
+    talk('cancelBento');
+    return;
   }
   const now = Date.now();
   await putEntry({id:uid(), type:'bento', date:t, price:null, photo:null, thumb:null, photoAt:null, memo:'', createdAt:now, updatedAt:now});
-  await refresh(); toast('🍱 お弁当の日として記録しました');
+  await refresh(); toast('お弁当の日として記録しました');
+  talk('saveBento');
 };
 $('#laterBtn').onclick = () => openForm(null);
 $('#dayAddBtn').onclick = () => { const d = openDay; closeModal('#dayModal'); openForm(null, {date:d}); };
@@ -520,6 +709,7 @@ $('#nextM').onclick = () => { viewM++; if (viewM > 11){ viewM = 0; viewY++; } re
 /* ---------- メニュー ---------- */
 $('#menuBtn').onclick = async () => {
   openModal('#menuModal');
+  Talk.updateSoundUI();
   if (navigator.storage && navigator.storage.estimate){
     const { usage } = await navigator.storage.estimate();
     $('#storageInfo').textContent = `記録 ${entries.length}件・使用容量 約${(usage/1024/1024).toFixed(1)}MB`;
@@ -542,6 +732,8 @@ $('#copyReport').onclick = async () => {
   const text = lines.join('\n');
   try{ await navigator.clipboard.writeText(text); toast('コピーしました'); }
   catch{ prompt('コピーしてね', text); }
+  closeModal('#menuModal');
+  talk('report');
 };
 
 const blobToDataURL = b => new Promise(r => { const f = new FileReader(); f.onload = () => r(f.result); f.readAsDataURL(b); });
@@ -557,10 +749,13 @@ $('#exportBtn').onclick = async () => {
   const name = `shokudou-backup-${todayStr()}.json`;
   const file = new File([json], name, {type:'application/json'});
   if (navigator.canShare && navigator.canShare({files:[file]})){
-    try{ await navigator.share({files:[file], title:name}); return; }catch(err){ if (err.name === 'AbortError') return; }
+    try{ await navigator.share({files:[file], title:name}); closeModal('#menuModal'); talk('backup'); return; }
+    catch(err){ if (err.name === 'AbortError') return; }
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  closeModal('#menuModal');
+  talk('backup');
 };
 $('#importInput').onchange = async ev => {
   const f = ev.target.files[0]; ev.target.value = '';
@@ -573,6 +768,7 @@ $('#importInput').onchange = async ev => {
       await putEntry({...e, photo: e.photo ? await dataURLToBlob(e.photo) : null, thumb: e.thumb ? await dataURLToBlob(e.thumb) : null});
     }
     closeModal('#menuModal'); await refresh(); toast('読み込みました');
+    talk('restore');
   }catch(err){ console.error(err); toast('読み込めませんでした'); }
 };
 
@@ -582,6 +778,8 @@ $('#importInput').onchange = async ev => {
   db = await openDB();
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
   await refresh();
+  Talk.updateSoundUI();
+  talkStatus();   // 開いたら、今日の状態に合わせて会話を始める
   // 日付をまたいで開きっぱなしでも「今日」を更新
   document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
