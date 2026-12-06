@@ -34,27 +34,53 @@ const gasterWords = (text, vars) => {
 const wordSteps = w => w.ro.length + 1;
 
 /* ---------- 音 ---------- */
-// 声は、ゲームの音を使わずにその場で電子音を作って鳴らす
+// 声と決定の音は sounds/ の音ファイルを Web Audio で鳴らす
+// (Web Audio なら、1 文字ごとに鳴らしてもスマホで遅れにくい)
 const SOUND_KEY = 'shokudou-sound';
 let soundOn = (() => { try { return localStorage.getItem(SOUND_KEY) !== 'off'; } catch { return true; } })();
 let ctx = null;
 const audioCtx = () => (ctx ??= new (window.AudioContext || window.webkitAudioContext)());
+const canPlay = () => soundOn && ctx && ctx.state === 'running';
 
-// 短い「ピッ」という音を鳴らす
-function blip(freq, type, seconds, volume){
-  if (!soundOn || !ctx || ctx.state !== 'running') return;
-  const t = ctx.currentTime;
-  const osc = ctx.createOscillator(), gain = ctx.createGain();
-  osc.type = type; osc.frequency.setValueAtTime(freq, t);
-  gain.gain.setValueAtTime(volume, t);
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + seconds);
-  osc.connect(gain).connect(ctx.destination);
-  osc.start(t); osc.stop(t + seconds);
+// 音ファイルは、ページを開いたらすぐ読み込んでおく (読み込むだけなら画面を触る前でもできる)
+const SOUND_FILES = { sans: 'voice_sans', gaster: 'voice_gaster', select: 'select' };
+const VOLUMES = { sans: 0.6, gaster: 0.7, select: 0.6 };
+const buffers = {};
+Object.entries(SOUND_FILES).forEach(([name, file]) => {
+  fetch(`sounds/${file}.mp3`)
+    .then(r => r.arrayBuffer())
+    .then(data => new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100).decodeAudioData(data))
+    .then(buf => { buffers[name] = buf; })
+    .catch(err => console.warn('音を読み込めませんでした:', file, err));
+});
+
+// 音を 1 回鳴らす (鳴らした音を返すので、あとで止められる)
+function playBuffer(name, loop = false){
+  if (!canPlay() || !buffers[name]) return null;
+  const src = ctx.createBufferSource(), gain = ctx.createGain();
+  src.buffer = buffers[name]; src.loop = loop;
+  gain.gain.value = VOLUMES[name];
+  src.connect(gain).connect(ctx.destination);
+  src.start();
+  return src;
 }
-// サンズは軽い矩形波、ガスターは低く揺れる三角波
-const sansVoice = () => blip(560 + Math.random() * 40, 'square', 0.045, 0.05);
-const gasterVoice = () => blip(170 + Math.random() * 90, 'triangle', 0.07, 0.12);
-const selectSound = () => { blip(880, 'square', 0.05, 0.04); setTimeout(() => blip(1320, 'square', 0.06, 0.035), 45); };
+const stopSource = s => { try { s && s.stop(); } catch { /* もう止まっている */ } };
+
+// サンズの声は 1 文字ごとに頭から鳴らし直す
+let sansSource = null;
+const sansVoice = () => { stopSource(sansSource); sansSource = playBuffer('sans'); };
+const selectSound = () => playBuffer('select');
+
+// ガスターの声は、しゃべっている間だけくり返し鳴らす
+let gasterTalking = false, gasterSource = null;
+function startGasterVoice(){
+  gasterTalking = true;
+  if (!gasterSource) gasterSource = playBuffer('gaster', true);
+}
+function stopGasterVoice(){
+  gasterTalking = false;
+  stopSource(gasterSource); gasterSource = null;
+}
 
 /* ---------- BGM ---------- */
 // 曲ファイルはリポジトリに入れず、スマホの中の曲を選んで IndexedDB に保存して使う
@@ -114,7 +140,9 @@ function unlock(){
   if (!soundOn) return;
   unlocked = true;
   const c = audioCtx();
-  if (c.state !== 'running') c.resume().catch(() => {});
+  // ガスターがしゃべっている途中に初めて画面を触ったときは、そこから声を出す
+  const resumeVoice = () => { if (gasterTalking && !gasterSource) gasterSource = playBuffer('gaster', true); };
+  if (c.state !== 'running') c.resume().then(resumeVoice).catch(() => {}); else resumeVoice();
   if (bgm.paused) playBgm();
 }
 ['pointerdown', 'click', 'keydown', 'touchend'].forEach(ev => document.addEventListener(ev, unlock, true));
@@ -128,7 +156,7 @@ document.addEventListener('click', e => {
 function setSound(on){
   soundOn = on;
   try{ localStorage.setItem(SOUND_KEY, on ? 'on' : 'off'); }catch{}
-  if (on){ unlock(); } else { bgm.pause(); }
+  if (on){ unlock(); } else { bgm.pause(); stopSource(sansSource); stopSource(gasterSource); gasterSource = null; }
   updateSoundUI();
 }
 function updateSoundUI(){
@@ -232,17 +260,17 @@ function tick(){
   clearTimeout(timer);
   const line = lines[index];
   if (step < total){
+    if (line.speaker === 'gaster') startGasterVoice(); else stopGasterVoice();
     timer = setTimeout(() => {
       step++;
       if (line.speaker === 'sans'){
         const ch = chars[step - 1];
         if (ch && !/[\s、。,.!?！？…・「」()（）]/.test(ch)) sansVoice();
-      } else if (step % 2 === 1){
-        gasterVoice();
       }
       renderText(); tick();
     }, words === null ? TYPING_INTERVAL : WINGDINGS_INTERVAL);
   } else {
+    stopGasterVoice();
     timer = setTimeout(next, index === lines.length - 1 ? CLOSE_DELAY : NEXT_LINE_DELAY);
   }
 }
@@ -255,6 +283,7 @@ function next(){
 
 function close(){
   clearTimeout(timer); clearTimeout(openTimer);
+  stopGasterVoice();
   root.classList.remove('open');
 }
 
@@ -269,6 +298,7 @@ function play(scene, v = {}){
   const patterns = SCENES[scene];
   if (!patterns || !patterns.length) return;
   clearTimeout(timer); clearTimeout(openTimer);
+  stopGasterVoice();
   const picked = patterns[Math.floor(Math.random() * patterns.length)];
   // 出し直すまでの間に押されても、前の会話を進めないよう空にしておく
   lines = []; step = total = 0;
