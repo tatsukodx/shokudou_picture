@@ -1,5 +1,5 @@
 // オフラインでも開けるように、アプリ本体をキャッシュする
-const CACHE = 'shokudou-v3';
+const CACHE = 'shokudou-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png',
   './dialogues.js', './gaster-romaji.js', './talk.js',
   './images/sans/normal.png', './images/sans/laugh.png', './images/sans/angry.png', './images/sans/awkward.png', './images/sans/smirk.png', './images/gaster/normal.png', './images/gaster/laugh.png', './images/gaster/angry.png', './images/gaster/awkward.png', './images/gaster/smirk.png', './images/gaster/sad.png', './sounds/voice_sans.mp3', './sounds/voice_gaster.mp3', './sounds/select.mp3'];

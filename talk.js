@@ -86,7 +86,7 @@ function stopGasterVoice(){
 // 曲ファイルはリポジトリに入れず、スマホの中の曲を選んで IndexedDB に保存して使う
 // (手元のパソコンで開くときは、bgm/hotel.mp3 があればそれを使う。このファイルは .gitignore 済み)
 const bgm = new Audio();
-bgm.loop = true; bgm.volume = 0.35; bgm.preload = 'auto';
+bgm.loop = true; bgm.volume = 0.15; bgm.preload = 'auto'; // BGM は声や効果音より小さめに
 let bgmName = '';
 let bgmUrl = null;
 
