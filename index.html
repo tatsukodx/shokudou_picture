@@ -582,7 +582,8 @@ function renderDay(ds){
       (e.memo ? `<div>${esc(e.memo)}</div>` : '') +
       `<div class="muted">${e.photoAt ? '撮影 ' + jpDateTime(e.photoAt) + '・' : ''}登録 ${jpDateTime(e.createdAt)}</div>` +
       `<button class="btn small" style="margin-top:8px;width:100%">${btnInner('pencil', '編集')}</button>`;
-    div.querySelector('button').onclick = () => openForm(e);
+    // 編集画面を開くときは、詳細のポップアップを閉じる (残っていると編集画面の上に重なる)
+    div.querySelector('button').onclick = () => { closeModal('#dayModal'); openForm(e); };
     body.appendChild(div);
   });
 }
